@@ -1,0 +1,449 @@
+import React, { useState, useEffect } from 'react';
+import { TrendingUp, TrendingDown, Activity, Globe, DollarSign, AlertTriangle, ShieldCheck, Zap, Info, X, BarChart2, Target } from 'lucide-react';
+
+const CryptoDashboard = () => {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [budget, setBudget] = useState(200);
+  const [selectedCoin, setSelectedCoin] = useState(null); // Estado para o modal
+  
+  // Simulação de dados "Live" (Baseado no cenário de Nov 2025)
+  const [marketData, setMarketData] = useState({
+    btc: { price: 88307.40, change24h: 1.15, sentiment: 'Neutro/Alta' },
+    eth: { price: 2957.36, change24h: 4.63, sentiment: 'Alta' },
+    sol: { price: 129.38, change24h: -1.43, sentiment: 'Correção' },
+    sui: { price: 3.45, change24h: 12.5, sentiment: 'Explosão' },
+    xrp: { price: 2.05, change24h: 0.69, sentiment: 'Estável' },
+    hype: { price: 14.20, change24h: 28.4, sentiment: 'Alta Volatilidade' },
+    doge: { price: 0.42, change24h: 12.8, sentiment: 'Meme Rally' }
+  });
+
+  // Dados estáticos detalhados para o Modal
+  const coinDetails = {
+    BTC: {
+      desc: "O Bitcoin é a reserva de valor digital definitiva. Em 2025, consolida-se como proteção contra inflação global.",
+      risk: "Baixo (Relativo)",
+      strategy: "Compra Recorrente (DCA)",
+      picpayTip: "Ideal para manter a longo prazo (+2 anos). Use a função de 'Cofre' se disponível."
+    },
+    ETH: {
+      desc: "Plataforma líder de contratos inteligentes. O motor de quase todas as finanças descentralizadas (DeFi).",
+      risk: "Médio",
+      strategy: "Crescimento",
+      picpayTip: "Fique atento às taxas de rede (gas) se for transferir para fora do app."
+    },
+    SOL: {
+      desc: "Blockchain de alta velocidade e baixo custo. Principal concorrente do Ethereum, focada em varejo e memecoins.",
+      risk: "Médio/Alto",
+      strategy: "Aproceitar Quedas",
+      picpayTip: "Ótima para transações rápidas dentro do ecossistema cripto."
+    },
+    SUI: {
+      desc: "A 'nova Solana'. Tecnologia Move que permite transações paralelas. Grande aposta de valorização para 2025/26.",
+      risk: "Alto",
+      strategy: "Especulação",
+      picpayTip: "Aloque apenas uma pequena parte do capital (max 5-10%)."
+    },
+    HYPE: {
+      desc: "Token do momento focado em alta volatilidade e trading descentralizado. Potencial explosivo, mas perigoso.",
+      risk: "Muito Alto",
+      strategy: "Curto Prazo",
+      picpayTip: "Monitore diariamente. Realize lucros assim que subir 20-30%."
+    },
+    XRP: {
+      desc: "Focada em soluções bancárias e remessas internacionais. Tende a subir com notícias regulatórias positivas.",
+      risk: "Médio",
+      strategy: "Eventos",
+      picpayTip: "Bom para diversificar além do Bitcoin."
+    },
+    DOGE: {
+      desc: "A memecoin original. Seu valor é movido puramente pela comunidade e influenciadores globais.",
+      risk: "Muito Alto",
+      strategy: "Momentum",
+      picpayTip: "Não coloque dinheiro que você não pode perder. Diversão com risco."
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMarketData(prev => {
+        const fluctuate = (price) => price * (1 + (Math.random() * 0.004 - 0.002));
+        return {
+          ...prev,
+          btc: { ...prev.btc, price: fluctuate(prev.btc.price) },
+          eth: { ...prev.eth, price: fluctuate(prev.eth.price) },
+          sol: { ...prev.sol, price: fluctuate(prev.sol.price) },
+          sui: { ...prev.sui, price: fluctuate(prev.sui.price) },
+          hype: { ...prev.hype, price: fluctuate(prev.hype.price) },
+          doge: { ...prev.doge, price: fluctuate(prev.doge.price) },
+        };
+      });
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Componente Modal de Detalhes
+  const CoinDetailModal = ({ coin, onClose }) => {
+    if (!coin) return null;
+    const details = coinDetails[coin.symbol] || { 
+      desc: "Ativo digital disponível para negociação.", 
+      risk: "Variável", 
+      strategy: "Diversificação",
+      picpayTip: "Pesquise antes de investir."
+    };
+    const liveData = marketData[coin.symbol.toLowerCase()] || { price: 0, change24h: 0, sentiment: 'Neutro' };
+    const isPositive = liveData.change24h >= 0;
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="bg-slate-800 w-full max-w-md rounded-2xl border border-slate-600 shadow-2xl overflow-hidden relative animate-in zoom-in-95 duration-200">
+          
+          {/* Header */}
+          <div className="bg-slate-900 p-6 flex justify-between items-start border-b border-slate-700">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/20">
+                {coin.symbol[0]}
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-white">{coin.name}</h2>
+                <span className="text-slate-400 text-sm font-mono">{coin.symbol}/BRL</span>
+              </div>
+            </div>
+            <button 
+              onClick={onClose}
+              className="p-2 hover:bg-slate-700 rounded-full text-slate-400 hover:text-white transition-colors"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Body */}
+          <div className="p-6 space-y-6">
+            {/* Price Hero */}
+            <div className="flex justify-between items-end">
+              <div>
+                <span className="text-slate-400 text-xs uppercase tracking-wider">Preço Atual</span>
+                <div className="text-3xl font-mono font-bold text-white">
+                  ${liveData.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              </div>
+              <div className={`text-right px-3 py-1 rounded-lg ${isPositive ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
+                <span className="font-bold text-lg">{isPositive ? '+' : ''}{liveData.change24h}%</span>
+                <span className="text-xs block opacity-80">24h</span>
+              </div>
+            </div>
+
+            {/* Description Card */}
+            <div className="bg-slate-700/30 p-4 rounded-xl border border-slate-600">
+              <p className="text-slate-300 text-sm leading-relaxed">
+                {details.desc}
+              </p>
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-slate-700/30 p-3 rounded-lg border border-slate-600/50">
+                <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
+                  <AlertTriangle size={12} /> Nível de Risco
+                </div>
+                <div className="text-white font-semibold">{details.risk}</div>
+              </div>
+              <div className="bg-slate-700/30 p-3 rounded-lg border border-slate-600/50">
+                <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
+                  <Target size={12} /> Estratégia
+                </div>
+                <div className="text-white font-semibold">{details.strategy}</div>
+              </div>
+            </div>
+
+            {/* PicPay Tip */}
+            <div className="bg-indigo-900/20 p-4 rounded-xl border border-indigo-500/30 flex gap-3">
+              <Zap className="text-indigo-400 shrink-0 mt-1" size={18} />
+              <div>
+                <h4 className="text-indigo-300 text-xs font-bold uppercase mb-1">Dica PicPay</h4>
+                <p className="text-indigo-100/80 text-xs">
+                  {details.picpayTip}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Action */}
+          <div className="p-4 bg-slate-900 border-t border-slate-700">
+            <button className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-green-900/20 active:scale-[0.98]">
+              Simular Compra de {coin.symbol}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    );
+  };
+
+  const FearGreedMeter = () => (
+    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden">
+      <h3 className="text-slate-400 text-sm font-semibold mb-2 uppercase tracking-wider flex items-center gap-2">
+        <Activity size={16} /> Termômetro de Mercado
+      </h3>
+      <div className="flex items-end gap-2 mb-1">
+        <span className="text-4xl font-bold text-green-400">63</span>
+        <span className="text-sm text-slate-400 mb-1">/ 100</span>
+      </div>
+      <p className="text-green-400 font-medium mb-4">Otimismo (Tendência de Alta)</p>
+      
+      {/* Visual Bar */}
+      <div className="h-4 w-full bg-slate-700 rounded-full overflow-hidden flex">
+        <div className="h-full bg-red-500 w-[20%] opacity-50"></div>
+        <div className="h-full bg-yellow-500 w-[30%] opacity-50"></div>
+        <div className="h-full bg-green-500 w-[50%] animate-pulse"></div>
+      </div>
+      <div className="flex justify-between text-xs text-slate-500 mt-2">
+        <span>Cautela Extrema</span>
+        <span>Neutro</span>
+        <span>Otimismo Extremo</span>
+      </div>
+      <p className="text-xs text-slate-400 mt-4 border-t border-slate-700 pt-3">
+        <strong>Análise:</strong> O mercado tenta recuperar o patamar de $90k no Bitcoin. O corte de juros do FED renovou o ânimo institucional.
+      </p>
+    </div>
+  );
+
+  const TopMovers = () => {
+    const timeframes = [
+      { 
+        label: '24 Horas', 
+        coins: [
+          { name: 'SUI', symbol: 'SUI', change: '+12.5%', reason: 'Adoção DeFi e alta performance' },
+          { name: 'Ethereum', symbol: 'ETH', change: '+4.63%', reason: 'Recuperação técnica forte' },
+          { name: 'Bitcoin', symbol: 'BTC', change: '+1.15%', reason: 'Fluxo de ETFs estável' }
+        ] 
+      },
+      { 
+        label: '7 Dias', 
+        coins: [
+          { name: 'Hyperliquid', symbol: 'HYPE', change: '+28.4%', reason: 'Novo token no PicPay com alto volume' },
+          { name: 'XRP', symbol: 'XRP', change: '+5.2%', reason: 'Rumores regulatórios positivos' },
+          { name: 'Solana', symbol: 'SOL', change: '-2.1%', reason: 'Correção saudável após rali' }
+        ] 
+      },
+      { 
+        label: '30 Dias', 
+        coins: [
+          { name: 'SUI', symbol: 'SUI', change: '+45.0%', reason: 'Destaque do mês ("Solana Killer")' },
+          { name: 'Bitcoin', symbol: 'BTC', change: '+15.2%', reason: 'Movimento pós-eleitoral global' },
+          { name: 'Dogecoin', symbol: 'DOGE', change: '+12.8%', reason: 'Especulação de varejo' }
+        ] 
+      }
+    ];
+
+    const [selectedTime, setSelectedTime] = useState(0);
+
+    return (
+      <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-slate-400 text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
+            <TrendingUp size={16} /> Top 3 Criptos em Evidência
+          </h3>
+          <div className="flex bg-slate-900 rounded-lg p-1">
+            {timeframes.map((tf, idx) => (
+              <button
+                key={idx}
+                onClick={() => setSelectedTime(idx)}
+                className={`px-3 py-1 text-xs rounded-md transition-colors ${selectedTime === idx ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-xs text-slate-500 mb-2 italic text-center">👇 Clique em uma moeda para ver detalhes</p>
+          {timeframes[selectedTime].coins.map((coin, i) => {
+            const coinData = marketData[coin.symbol.toLowerCase()];
+            const currentPrice = coinData ? coinData.price : 0;
+
+            return (
+              <div 
+                key={i} 
+                onClick={() => setSelectedCoin(coin)}
+                className="flex items-center justify-between p-3 bg-slate-700/50 rounded-lg border border-slate-600/50 hover:bg-slate-700 hover:border-indigo-500 hover:cursor-pointer hover:scale-[1.02] transition-all duration-200 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-indigo-900/50 flex items-center justify-center text-indigo-400 font-bold text-xs border border-indigo-500/30 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    {coin.symbol[0]}
+                  </div>
+                  <div>
+                    <div className="font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">{coin.name} <span className="text-xs text-slate-500">({coin.symbol})</span></div>
+                    <div className="text-xs text-slate-400 max-w-[180px] truncate">{coin.reason}</div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className={`text-sm font-bold ${coin.change.includes('+') ? 'text-green-400' : 'text-red-400'}`}>
+                    {coin.change}
+                  </div>
+                  <div className="text-xs font-mono text-slate-300">
+                     ${currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const MacroForecast = () => (
+    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg mt-6">
+      <h3 className="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-4 flex items-center gap-2">
+        <Globe size={16} /> Previsão Macro & Comércio Mundial (Nov 2025)
+      </h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-4 bg-slate-900/50 rounded-lg border border-slate-700">
+          <div className="flex items-center gap-2 mb-2 text-indigo-400">
+            <DollarSign size={18} />
+            <span className="font-bold text-sm">Política Monetária (FED)</span>
+          </div>
+          <p className="text-sm text-slate-300">
+            Cortes de juros nos EUA estão incentivando ativos de risco. O Dólar (DXY) enfraqueceu levemente, favorecendo o Bitcoin como reserva de valor.
+          </p>
+          <div className="mt-2 text-xs text-green-400 flex items-center gap-1">
+            <TrendingUp size={12} /> Impacto: Positivo para BTC e ETH
+          </div>
+        </div>
+
+        <div className="p-4 bg-slate-900/50 rounded-lg border border-slate-700">
+          <div className="flex items-center gap-2 mb-2 text-orange-400">
+            <Zap size={18} />
+            <span className="font-bold text-sm">Adoção Tecnológica</span>
+          </div>
+          <p className="text-sm text-slate-300">
+            Crescimento de pagamentos globais via Blockchain (Tokenização RWA). A SUI e a Solana estão disputando a liderança em velocidade de transação.
+          </p>
+          <div className="mt-2 text-xs text-green-400 flex items-center gap-1">
+            <TrendingUp size={12} /> Impacto: Positivo para Smart Contracts
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const AllocationStrategy = () => {
+    const safeAmount = (budget * 0.60).toFixed(2); // 60%
+    const smartAmount = (budget * 0.30).toFixed(2); // 30%
+    const riskAmount = (budget * 0.10).toFixed(2); // 10%
+
+    return (
+      <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg mt-6">
+         <h3 className="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-4 flex items-center gap-2">
+          <ShieldCheck size={16} /> Sua Estratégia PicPay (R$ {budget}/mês)
+        </h3>
+        
+        <div className="space-y-4">
+          <div className="bg-gradient-to-r from-blue-900/40 to-slate-900 p-4 rounded-lg border border-blue-500/30">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-blue-400 font-bold text-sm">BASE SÓLIDA (60%)</span>
+              <span className="text-white font-mono font-bold">R$ {safeAmount}</span>
+            </div>
+            <div className="text-sm text-slate-300">
+              <strong>Bitcoin (BTC):</strong> O "Ouro Digital". Preço atual: <span className="text-green-400">${marketData.btc.price.toLocaleString()}</span>. Compre para proteger capital.
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-r from-indigo-900/40 to-slate-900 p-4 rounded-lg border border-indigo-500/30">
+             <div className="flex justify-between items-start mb-2">
+              <span className="text-indigo-400 font-bold text-sm">POTENCIAL DE CRESCIMENTO (30%)</span>
+              <span className="text-white font-mono font-bold">R$ {smartAmount}</span>
+            </div>
+            <div className="text-sm text-slate-300">
+              <strong>Solana (${marketData.sol.price.toFixed(0)}) ou ETH:</strong> A Solana está com taxas menores e mais uso em 2025.
+            </div>
+          </div>
+
+           <div className="bg-gradient-to-r from-pink-900/40 to-slate-900 p-4 rounded-lg border border-pink-500/30">
+             <div className="flex justify-between items-start mb-2">
+              <span className="text-pink-400 font-bold text-sm">APOSTA ALTO RISCO (10%)</span>
+              <span className="text-white font-mono font-bold">R$ {riskAmount}</span>
+            </div>
+            <div className="text-sm text-slate-300">
+              <strong>SUI (${marketData.sui.price.toFixed(2)}) ou HYPE:</strong> Disponíveis no PicPay. Projetos novos com chance de dobrar.
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 p-3 bg-yellow-900/20 border border-yellow-700/50 rounded text-xs text-yellow-200 flex gap-2">
+           <AlertTriangle size={16} className="shrink-0" />
+           <p>Lembre-se: O PicPay cobra spread (taxa embutida no preço). Evite fazer muitas trocas (trade). A estratégia é COMPRAR e SEGURAR (Hold).</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans p-4 md:p-8">
+      {/* Modal Overlay */}
+      <CoinDetailModal coin={selectedCoin} onClose={() => setSelectedCoin(null)} />
+
+      <header className="max-w-4xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-green-400 to-emerald-600 bg-clip-text text-transparent">
+            Painel Crypto Inteligente
+          </h1>
+          <p className="text-slate-500 text-sm">Dados simulados para Nov 2025 • Foco: Ecossistema PicPay</p>
+        </div>
+        <div className="flex items-center gap-2 bg-slate-900 px-4 py-2 rounded-full border border-slate-800">
+          <span className="text-xs text-slate-400">Aporte Mensal:</span>
+          <span className="font-mono text-green-400 font-bold">R$ {budget}</span>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Coluna Esquerda: Métricas e Top 3 */}
+        <div className="space-y-6">
+          <FearGreedMeter />
+          <TopMovers />
+        </div>
+
+        {/* Coluna Direita: Macro e Estratégia */}
+        <div className="space-y-6">
+          {/* Live Ticker Strip */}
+          <div className="bg-slate-900 border-y border-slate-800 py-2 overflow-hidden whitespace-nowrap relative">
+             <div className="inline-flex gap-8 animate-marquee pl-4">
+                <span className="flex items-center gap-1 text-xs font-mono">
+                  BTC <span className={marketData.btc.change24h > 0 ? 'text-green-400' : 'text-red-400'}>${marketData.btc.price.toLocaleString()} ({marketData.btc.change24h}%)</span>
+                </span>
+                <span className="flex items-center gap-1 text-xs font-mono">
+                  ETH <span className={marketData.eth.change24h > 0 ? 'text-green-400' : 'text-red-400'}>${marketData.eth.price.toLocaleString()} ({marketData.eth.change24h}%)</span>
+                </span>
+                <span className="flex items-center gap-1 text-xs font-mono">
+                  SUI <span className={marketData.sui.change24h > 0 ? 'text-green-400' : 'text-red-400'}>${marketData.sui.price.toFixed(2)} ({marketData.sui.change24h}%)</span>
+                </span>
+                <span className="flex items-center gap-1 text-xs font-mono">
+                  SOL <span className={marketData.sol.change24h > 0 ? 'text-green-400' : 'text-red-400'}>${marketData.sol.price.toFixed(2)} ({marketData.sol.change24h}%)</span>
+                </span>
+                <span className="flex items-center gap-1 text-xs font-mono">
+                  HYPE <span className={marketData.hype.change24h > 0 ? 'text-green-400' : 'text-red-400'}>${marketData.hype.price.toFixed(2)} ({marketData.hype.change24h}%)</span>
+                </span>
+             </div>
+          </div>
+
+          <MacroForecast />
+          <AllocationStrategy />
+        </div>
+      </main>
+
+      <footer className="max-w-4xl mx-auto mt-12 text-center text-xs text-slate-600">
+        <p>Aviso Legal: Esta ferramenta é um simulador educacional. Criptomoedas envolvem alto risco.</p>
+      </footer>
+      
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default CryptoDashboard;
